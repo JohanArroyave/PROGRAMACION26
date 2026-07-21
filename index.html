@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario de Equipos | Producción</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Inventario de Equipos</h1>
+        <p class="subtitle">Control de cámaras, audio, luces y más</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnTema" class="btn btn-secondary" title="Cambiar tema">🌙</button>
+        <button id="btnExportar" class="btn btn-secondary">Exportar CSV</button>
+        <button id="btnNuevo" class="btn btn-primary">+ Nuevo equipo</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats" id="stats">
+      <div class="stat-card">
+        <span class="stat-label">Total ítems</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Disponibles</span>
+        <span class="stat-value available" id="statDisponibles">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">En uso / Prestados</span>
+        <span class="stat-value warning" id="statEnUso">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Valor total</span>
+        <span class="stat-value" id="statValor">$0</span>
+      </div>
+    </section>
+
+    <!-- Controles -->
+    <section class="controls">
+      <div class="search-box">
+        <input type="text" id="buscar" placeholder="Buscar por nombre, marca o serie...">
+      </div>
+      <div class="filters">
+        <select id="filtroCategoria">
+          <option value="">Todas las categorías</option>
+          <option value="Cámara">Cámara</option>
+          <option value="Audio">Audio</option>
+          <option value="Iluminación">Iluminación</option>
+          <option value="Soportes">Soportes</option>
+          <option value="Computadores">Computadores</option>
+          <option value="Accesorios">Accesorios</option>
+          <option value="Software">Software</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <select id="filtroEstado">
+          <option value="">Todos los estados</option>
+          <option value="Disponible">Disponible</option>
+          <option value="En uso">En uso</option>
+          <option value="Prestado">Prestado</option>
+          <option value="En mantenimiento">En mantenimiento</option>
+          <option value="Dañado">Dañado</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Lista -->
+    <section class="equipos-section">
+      <div id="listaEquipos" class="equipos-grid"></div>
+      <div id="mensajeVacio" class="mensaje-vacio hidden">
+        <p>No hay equipos todavía.</p>
+        <p>Haz clic en <strong>+ Nuevo equipo</strong> para agregar el primero.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Agregar / Editar -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitulo">Nuevo equipo</h2>
+        <button type="button" class="btn-cerrar" id="btnCerrar">&times;</button>
+      </div>
+      <form id="formEquipo">
+        <input type="hidden" id="equipoId">
+
+        <div class="form-group foto-group">
+          <label>Foto del equipo</label>
+          <div class="foto-preview-wrap">
+            <img id="fotoPreview" class="foto-preview hidden" alt="Vista previa">
+            <div id="fotoPlaceholder" class="foto-placeholder">Sin foto</div>
+          </div>
+          <input type="file" id="fotoInput" accept="image/*">
+          <button type="button" id="btnQuitarFoto" class="btn-icon hidden" style="margin-top:8px">Quitar foto</button>
+        </div>
+
+        <div class="form-group">
+          <label for="nombre">Nombre del equipo *</label>
+          <input type="text" id="nombre" required placeholder="Ej: Sony A7III">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="categoria">Categoría *</label>
+            <select id="categoria" required>
+              <option value="">Selecciona...</option>
+              <option value="Cámara">Cámara</option>
+              <option value="Audio">Audio</option>
+              <option value="Iluminación">Iluminación</option>
+              <option value="Soportes">Soportes</option>
+              <option value="Computadores">Computadores</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Software">Software</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="estado">Estado *</label>
+            <select id="estado" required>
+              <option value="Disponible">Disponible</option>
+              <option value="En uso">En uso</option>
+              <option value="Prestado">Prestado</option>
+              <option value="En mantenimiento">En mantenimiento</option>
+              <option value="Dañado">Dañado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="marca">Marca / Modelo</label>
+            <input type="text" id="marca" placeholder="Ej: Sony / A7III">
+          </div>
+          <div class="form-group">
+            <label for="serie">Número de serie</label>
+            <input type="text" id="serie" placeholder="Ej: SN-123456">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ubicacion">Ubicación</label>
+            <input type="text" id="ubicacion" placeholder="Ej: Estudio, Casa, Bolso A">
+          </div>
+          <div class="form-group">
+            <label for="cantidad">Cantidad *</label>
+            <input type="number" id="cantidad" min="1" value="1" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="valor">Valor unitario estimado (COP)</label>
+          <input type="number" id="valor" min="0" step="1000" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label for="notas">Notas</label>
+          <textarea id="notas" rows="3" placeholder="Detalles, accesorios incluidos, fecha de compra..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar equipo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Prestar -->
+  <div id="modalPrestamo" class="modal hidden">
+    <div class="modal-overlay" id="modalPrestamoOverlay"></div>
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h2>Prestar equipo</h2>
+        <button type="button" class="btn-cerrar" id="btnCerrarPrestamo">&times;</button>
+      </div>
+      <form id="formPrestamo">
+        <input type="hidden" id="prestamoEquipoId">
+        <p class="prestamo-equipo-nombre" id="prestamoEquipoNombre"></p>
+        <div class="form-group">
+          <label for="prestadoA">Prestado a *</label>
+          <input type="text" id="prestadoA" required placeholder="Nombre de la persona">
+        </div>
+        <div class="form-group">
+          <label for="fechaDevolucion">Fecha estimada de devolución</label>
+          <input type="date" id="fechaDevolucion">
+        </div>
+        <div class="form-group">
+          <label for="notaPrestamo">Nota (opcional)</label>
+          <input type="text" id="notaPrestamo" placeholder="Proyecto, motivo...">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelarPrestamo">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar préstamo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Historial -->
+  <div id="modalHistorial" class="modal hidden">
+    <div class="modal-overlay" id="modalHistorialOverlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="historialTitulo">Historial de préstamos</h2>
+        <button type="button" class="btn-cerrar" id="btnCerrarHistorial">&times;</button>
+      </div>
+      <div id="historialLista" class="historial-lista"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCerrarHistorial2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
